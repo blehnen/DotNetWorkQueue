@@ -177,6 +177,17 @@ namespace DotNetWorkQueue.Serialization
         {
             if (nesting > MaxNesting)
                 throw new FormatException("The name is nested too deeply.");
+            ParseName(text, ref position, result);
+
+            if (position + 1 < text.Length && text[position] == '[' && !IsArrayRank(text[position + 1]))
+                ParseArguments(text, ref position, result, nesting);
+
+            ParseArrayRanks(text, ref position, result);
+        }
+
+        //a name, up to the first bracket or comma that is not escaped
+        private static void ParseName(string text, ref int position, StringBuilder result)
+        {
             var start = result.Length;
             while (position < text.Length)
             {
@@ -196,10 +207,11 @@ namespace DotNetWorkQueue.Serialization
             }
             if (result.Length == start)
                 throw new FormatException("A type name is missing.");
+        }
 
-            if (position + 1 < text.Length && text[position] == '[' && !IsArrayRank(text[position + 1]))
-                ParseArguments(text, ref position, result, nesting);
-
+        //any number of [] or [,] or [*]
+        private static void ParseArrayRanks(string text, ref int position, StringBuilder result)
+        {
             while (position < text.Length && text[position] == '[')
             {
                 var close = position + 1;
@@ -217,40 +229,32 @@ namespace DotNetWorkQueue.Serialization
         {
             position++;
             result.Append('[');
-            for (var first = true; ; first = false)
+            ParseArgument(text, ref position, result, nesting);
+            while (TryTake(text, ref position, ','))
             {
-                if (!first)
-                    result.Append(',');
-                SkipSpaces(text, ref position);
-                result.Append('[');
-                if (position < text.Length && text[position] == '[')
-                {
-                    position++;
-                    ParseType(text, ref position, result, nesting + 1);
-                    SkipSpaces(text, ref position);
-                    if (position < text.Length && text[position] == ',')
-                    {
-                        position++;
-                        result.Append(", ").Append(AssemblyName(text, ref position));
-                    }
-                    Expect(text, ref position, ']');
-                }
-                else
-                {
-                    ParseType(text, ref position, result, nesting + 1);
-                }
-                result.Append(']');
-
-                SkipSpaces(text, ref position);
-                if (position < text.Length && text[position] == ',')
-                {
-                    position++;
-                    continue;
-                }
-                Expect(text, ref position, ']');
-                result.Append(']');
-                return;
+                result.Append(',');
+                ParseArgument(text, ref position, result, nesting);
             }
+            Expect(text, ref position, ']');
+            result.Append(']');
+        }
+
+        //one argument, either [T, Asm] or T
+        private static void ParseArgument(string text, ref int position, StringBuilder result, int nesting)
+        {
+            result.Append('[');
+            if (TryTake(text, ref position, '['))
+            {
+                ParseType(text, ref position, result, nesting + 1);
+                if (TryTake(text, ref position, ','))
+                    result.Append(", ").Append(AssemblyName(text, ref position));
+                Expect(text, ref position, ']');
+            }
+            else
+            {
+                ParseType(text, ref position, result, nesting + 1);
+            }
+            result.Append(']');
         }
 
         //an argument's assembly, up to the bracket that closes the argument: its simple name only
@@ -282,12 +286,20 @@ namespace DotNetWorkQueue.Serialization
                 position++;
         }
 
-        private static void Expect(string text, ref int position, char expected)
+        //skips spaces, then steps past the character if it is next
+        private static bool TryTake(string text, ref int position, char wanted)
         {
             SkipSpaces(text, ref position);
-            if (position >= text.Length || text[position] != expected)
-                throw new FormatException($"Expected '{expected}'.");
+            if (position >= text.Length || text[position] != wanted)
+                return false;
             position++;
+            return true;
+        }
+
+        private static void Expect(string text, ref int position, char expected)
+        {
+            if (!TryTake(text, ref position, expected))
+                throw new FormatException($"Expected '{expected}'.");
         }
     }
 }

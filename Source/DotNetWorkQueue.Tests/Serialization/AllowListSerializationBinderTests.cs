@@ -160,6 +160,8 @@ namespace DotNetWorkQueue.Tests.Serialization
                 });
         }
 
+        private static readonly string[] ExpectedValues = { "a" };
+
         [TestMethod]
         public void A_Polymorphic_Generic_Member_Round_Trips_Once_Allowed()
         {
@@ -172,7 +174,7 @@ namespace DotNetWorkQueue.Tests.Serialization
             var back = serializer.ConvertBytesToMessage<Holder>(
                 serializer.ConvertMessageToBytes(new Holder { Value = new List<string> { "a" } }, headers), headers);
 
-            Assert.AreSequenceEqual(new[] { "a" }, (List<string>)back.Value);
+            Assert.AreSequenceEqual(ExpectedValues, (List<string>)back.Value);
         }
 
         [TestMethod]

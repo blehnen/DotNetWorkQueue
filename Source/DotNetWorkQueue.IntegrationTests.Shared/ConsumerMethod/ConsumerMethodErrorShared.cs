@@ -89,7 +89,7 @@ namespace DotNetWorkQueue.IntegrationTests.Shared.ConsumerMethod
                                 counter++;
                             }
 
-                            Assert.IsTrue(MethodIncrementWrapper.Count(id) >= expectedAttempts,
+                            Assert.IsGreaterThanOrEqualTo(expectedAttempts, MethodIncrementWrapper.Count(id),
                                 $"Expected {expectedAttempts} attempts within {timeOut} seconds, but saw {MethodIncrementWrapper.Count(id)}");
 
                             //wait 3 more seconds before starting to shutdown
