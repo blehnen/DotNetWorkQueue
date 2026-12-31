@@ -58,7 +58,7 @@ namespace DotNetWorkQueue.Transport.Redis.Tests.Basic.Lua
             var packed = Pack(s => LuaMessagePack.WriteRaw(s, value));
 
             Assert.AreEqual(expectedHeader, Convert.ToHexString(packed, 0, expectedHeader.Length / 2));
-            CollectionAssert.AreEqual(value, packed.Skip(expectedHeader.Length / 2).ToArray());
+            Assert.AreSequenceEqual(value, packed.Skip(expectedHeader.Length / 2).ToArray());
         }
 
         [TestMethod]
@@ -138,7 +138,7 @@ namespace DotNetWorkQueue.Transport.Redis.Tests.Basic.Lua
 
             var result = LuaMessagePack.ReadStringArray(data);
 
-            CollectionAssert.AreEqual(new[] { "é漢", str8, str16, str32, "bin", null, string.Empty }, result);
+            Assert.AreSequenceEqual(new[] { "é漢", str8, str16, str32, "bin", null, string.Empty }, result);
         }
 
         [TestMethod]
@@ -146,7 +146,7 @@ namespace DotNetWorkQueue.Transport.Redis.Tests.Basic.Lua
         {
             var data = Concat("DC0010", string.Concat(Enumerable.Repeat("A131", 16)));
 
-            CollectionAssert.AreEqual(Enumerable.Repeat("1", 16).ToList(), LuaMessagePack.ReadStringArray(data));
+            Assert.AreSequenceEqual(Enumerable.Repeat("1", 16).ToList(), LuaMessagePack.ReadStringArray(data));
         }
 
         [TestMethod]

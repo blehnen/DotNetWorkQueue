@@ -70,7 +70,7 @@ namespace DotNetWorkQueue.Transport.Redis.IntegrationTests.Producer
                     Assert.IsTrue(received.TryGetValue(i, out var message), $"message {i} was not received");
                     var expected = Body(i);
                     Assert.AreEqual(expected.Text, message.Body.Text);
-                    CollectionAssert.AreEqual(expected.Data, message.Body.Data);
+                    Assert.AreSequenceEqual(expected.Data, message.Body.Data);
                     Assert.AreEqual(HeaderText(i), message.Header);
                 }
             }
