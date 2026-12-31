@@ -1,5 +1,8 @@
-﻿### Unreleased
+﻿### 0.18.1 - 2026-12-31
 - The Redis transport no longer depends on `MsgPack.Cli` (no release since 2019). Batch sends store the same data. `EnqueueBatchLua.MessageToSend`, which exposed its types, is now internal (GitHub #416)
+- Security: the netstandard2.0 build now uses System.Text.Json 10.0.16, which fixes two high-severity denial-of-service advisories (CVE-2026-128145, CVE-2026-136570)
+- Security: the Redis transport now uses StackExchange.Redis 3.6.0. Older versions could write the Redis password to structured logs, so [check existing logs](https://github.com/seredis/StackExchange.Redis/security/advisories/GHSA-jjm8-4h9p-fx33)
+- Fix: a Redis connection could stop sending for good, and every command on it then timed out. StackExchange.Redis 3.6.0 fixes this
 
 ### 0.18.0 - 2026-11-19
 - ⚠️ The four `[Obsolete]` expression-tree `Guard` overloads are removed. Use the overloads without the expression. For `IsValid` with format arguments, pass a `string.Format(...)` message (GitHub #418)
