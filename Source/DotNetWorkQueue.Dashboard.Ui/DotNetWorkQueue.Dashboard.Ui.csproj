@@ -23,6 +23,16 @@
     <PackageReference Include="MudBlazor" />
   </ItemGroup>
 
+  <!-- Raises the version MudBlazor brings in, for consumers that do not use the Web SDK.
+       ASP.NET Core supplies this assembly here, so with pruning on, the SDK would leave the
+       dependency out of the package. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <RestoreEnablePackagePruning>false</RestoreEnablePackagePruning>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.Validation" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\DotNetWorkQueue.Dashboard.Api\DotNetWorkQueue.Dashboard.Api.csproj" />
   </ItemGroup>

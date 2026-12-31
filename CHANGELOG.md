@@ -1,4 +1,7 @@
-﻿### 0.18.1 - 2026-12-31
+﻿### Unreleased
+- Security: `DotNetWorkQueue.Dashboard.Ui` now requires `Microsoft.Extensions.Validation` 10.0.16 on .NET 10, which fixes CVE-2026-136568. Only projects that do not use the Web SDK got the older version
+
+### 0.18.1 - 2026-12-31
 - The Redis transport no longer depends on `MsgPack.Cli` (no release since 2019). Batch sends store the same data. `EnqueueBatchLua.MessageToSend`, which exposed its types, is now internal (GitHub #416)
 - Security: the netstandard2.0 build now uses System.Text.Json 10.0.16, which fixes two high-severity denial-of-service advisories (CVE-2026-128145, CVE-2026-136570)
 - Security: the Redis transport now uses StackExchange.Redis 3.6.0. Older versions could write the Redis password to structured logs, so [check existing logs](https://github.com/seredis/StackExchange.Redis/security/advisories/GHSA-jjm8-4h9p-fx33)
